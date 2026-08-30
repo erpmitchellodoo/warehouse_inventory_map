@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="warehouse_map_demo_zone_a" model="stock.location">
+        <field name="name">Zone A</field>
+        <field name="location_id" ref="stock.stock_location_stock"/>
+        <field name="usage">view</field>
+        <field name="map_category">zone</field>
+        <field name="map_location_code">ZONE-A</field>
+    </record>
+    <record id="warehouse_map_demo_rack_a01" model="stock.location">
+        <field name="name">Rack A01</field>
+        <field name="location_id" ref="warehouse_map_demo_zone_a"/>
+        <field name="usage">view</field>
+        <field name="map_category">rack</field>
+        <field name="map_location_code">A01</field>
+    </record>
+    <record id="warehouse_map_demo_shelf_01" model="stock.location">
+        <field name="name">Shelf 01</field>
+        <field name="location_id" ref="warehouse_map_demo_rack_a01"/>
+        <field name="usage">internal</field>
+        <field name="map_category">shelf</field>
+        <field name="map_location_code">A01-S01</field>
+        <field name="capacity_qty">1000</field>
+    </record>
+    <record id="warehouse_map_demo_shelf_02" model="stock.location">
+        <field name="name">Shelf 02</field>
+        <field name="location_id" ref="warehouse_map_demo_rack_a01"/>
+        <field name="usage">internal</field>
+        <field name="map_category">shelf</field>
+        <field name="map_location_code">A01-S02</field>
+        <field name="capacity_qty">1000</field>
+    </record>
+</odoo>
+
