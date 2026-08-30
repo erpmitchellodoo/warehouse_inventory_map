@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="warehouse_inventory_map.WarehouseMapNode">
+        <div class="o_wim_node_wrapper" t-att-class="'o_wim_level_' + props.level + (props.level === 0 ? ' o_wim_root' : '')">
+            <div class="o_wim_node d-flex align-items-center gap-2"
+                 t-att-class="{'o_wim_selected': props.controller.state.selectedId === props.node.id, 'o_wim_archived': !props.node.active}"
+                 t-att-data-location-id="props.node.id"
+                 t-att-draggable="props.controller.state.canManage and props.node.id !== props.controller.state.rootId"
+                 t-on-dragstart="(ev) => props.controller.onDragStart(props.node, ev)"
+                 t-on-dragover="(ev) => props.controller.onDragOver(ev)"
+                 t-on-drop="(ev) => props.controller.onDrop(props.node, ev)"
+                 t-on-click="() => props.controller.selectNode(props.node)">
+                <button type="button" class="btn btn-link p-0 o_wim_toggle" t-on-click="(ev) => props.controller.toggleNode(props.node, ev)" t-att-disabled="!props.node.child_count">
+                    <i t-att-class="props.node.child_count ? (props.node.expanded ? 'fa fa-chevron-down' : 'fa fa-chevron-right') : 'fa fa-circle'"/>
+                </button>
+                <i t-att-class="props.node.node_type === 'warehouse' ? 'fa fa-building' : (props.node.usage === 'view' ? 'fa fa-sitemap' : 'fa fa-map-marker')"/>
+                <div class="o_wim_identity flex-grow-1 text-truncate">
+                    <strong t-out="props.node.name"/>
+                    <small class="text-muted ms-2" t-if="props.node.code" t-out="props.node.code"/>
+                    <span class="badge rounded-pill text-bg-secondary ms-1" t-out="props.node.usage_label"/>
+                    <span t-if="props.node.child_count" class="o_wim_child_count ms-2" title="Child locations" aria-label="Child locations">
+                        <i class="fa fa-sitemap" aria-hidden="true"/>
+                        <strong t-out="props.node.child_count"/>
+                    </span>
+                </div>
+                <div class="o_wim_metrics o_wim_card_metrics o_wim_stock_metrics"
+                     t-att-class="{'o_wim_stock_metrics_no_reserved': !props.controller.state.settings.show_reserved}"
+                     t-if="props.controller.state.mode === 'stock'">
+                    <span><small>Products</small><strong t-out="props.node.product_count"/></span>
+                    <span><small>On Hand</small><strong t-out="props.controller.formatNumber(props.node.qty_on_hand)"/></span>
+                    <span t-if="props.controller.state.settings.show_reserved"><small>Reserved</small><strong t-out="props.controller.formatNumber(props.node.qty_reserved)"/></span>
+                    <span><small>Available</small><strong t-out="props.controller.formatNumber(props.node.qty_available)"/></span>
+                </div>
+                <div class="o_wim_metrics o_wim_card_metrics o_wim_capacity_metrics" t-if="props.controller.state.mode === 'capacity'">
+                    <span t-if="props.node.capacity_configured" t-att-class="'o_wim_capacity_' + props.node.capacity_status">
+                        <strong><t t-out="props.controller.formatNumber(props.node.capacity_percent)"/>%</strong>
+                        <small t-out="props.node.capacity_status_label"/>
+                    </span>
+                    <span t-else="" class="text-muted"><strong>—</strong><small>Capacity Not Configured</small></span>
+                </div>
+                <div class="o_wim_metrics o_wim_card_metrics o_wim_movement_metrics" t-if="props.controller.state.mode === 'movement'">
+                    <span><small>Incoming</small><strong t-out="props.node.incoming_today"/></span>
+                    <span><small>Outgoing</small><strong t-out="props.node.outgoing_today"/></span>
+                    <span><small>Internal</small><strong t-out="props.node.internal_today"/></span>
+                </div>
+            </div>
+            <div class="o_wim_children" t-if="props.node.expanded">
+                <WarehouseMapNode t-foreach="children" t-as="child" t-key="child.id" node="child" controller="props.controller" level="props.level + 1"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="warehouse_inventory_map.WarehouseMap">
+        <div class="o_warehouse_inventory_map h-100 d-flex flex-column bg-view">
+            <div class="o_control_panel border-bottom bg-body p-3">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h1 class="h4 mb-0 me-3">Warehouse Map</h1>
+                    <div class="o_wim_selector">
+                        <div class="o_wim_select_control">
+                            <i class="fa fa-building-o" aria-hidden="true"/>
+                            <select id="o_wim_company_selector" class="form-select" aria-label="Company" t-on-change="changeCompany" t-att-value="state.companyId">
+                                <option t-foreach="state.companies" t-as="company" t-key="company.id" t-att-value="company.id" t-att-selected="company.id === state.companyId" t-out="company.name"/>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="o_wim_selector">
+                        <div class="o_wim_select_control">
+                            <i class="fa fa-cubes" aria-hidden="true"/>
+                            <select id="o_wim_warehouse_selector" class="form-select" aria-label="Warehouse" t-on-change="changeWarehouse" t-att-value="state.warehouseId" t-att-disabled="!state.warehouses.length">
+                                <option t-foreach="state.warehouses" t-as="warehouse" t-key="warehouse.id" t-att-value="warehouse.id" t-att-selected="warehouse.id === state.warehouseId"><t t-out="warehouse.name"/> (<t t-out="warehouse.code"/>)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="position-relative flex-grow-1 o_wim_search">
+                        <input class="form-control" placeholder="Search locations by name, code, or barcode…" t-att-value="state.searchQuery" t-on-input="onSearchInput"/>
+                        <div class="dropdown-menu show w-100" t-if="state.searchResults.length">
+                            <button class="dropdown-item" t-foreach="state.searchResults" t-as="result" t-key="result.id" t-on-click="() => this.chooseSearchResult(result)">
+                                <span t-out="result.name"/><small class="text-muted ms-2" t-out="result.code"/><span class="badge text-bg-warning ms-2" t-if="!result.active">Archived</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" t-on-click="refresh"><i class="fa fa-refresh me-1"/>Refresh</button>
+                    <button class="btn btn-secondary" t-on-click="() => this.expandAll()">Expand All</button>
+                    <button class="btn btn-secondary" t-on-click="() => this.collapseAll()">Collapse All</button>
+                </div>
+                <div class="btn-group mt-3" role="group">
+                    <button t-foreach="availableModes" t-as="mode" t-key="mode" class="btn" t-att-class="state.mode === mode ? 'btn-primary' : 'btn-outline-secondary'" t-on-click="() => this.setMode(mode)"><t t-out="mode.charAt(0).toUpperCase() + mode.slice(1)"/></button>
+                </div>
+            </div>
+            <div class="flex-grow-1 d-flex overflow-hidden">
+                <div class="o_wim_tree flex-grow-1 overflow-auto p-3">
+                    <div class="text-center py-5" t-if="state.loading"><i class="fa fa-spinner fa-spin fa-2x"/><p class="mt-2">Loading warehouse map…</p></div>
+                    <div class="o_view_nocontent text-center py-5" t-elif="!state.warehouseId"><h2>No warehouse available</h2><p>Create or select a warehouse for this company.</p></div>
+                    <WarehouseMapNode t-elif="state.rootId" t-key="state.treeRevision" node="state.nodes[state.rootId]" controller="this" level="0"/>
+                </div>
+                <aside class="o_wim_panel border-start bg-body overflow-auto" t-if="state.detail">
+                    <div class="p-3 border-bottom d-flex justify-content-between">
+                        <div><h2 class="h5 mb-1" t-out="state.detail.name"/><small class="text-muted" t-out="state.detail.complete_name"/></div>
+                        <button class="btn-close" t-on-click="() => this.state.detail = null"/>
+                    </div>
+                    <div class="p-3">
+                        <dl class="row small">
+                            <dt class="col-5">Code</dt><dd class="col-7" t-out="state.detail.code || '—'"/>
+                            <dt class="col-5">Category</dt><dd class="col-7" t-out="state.detail.category_label"/>
+                            <dt class="col-5">Usage</dt><dd class="col-7" t-out="state.detail.usage_label"/>
+                            <dt class="col-5">Parent</dt><dd class="col-7" t-out="state.detail.parent_name || '—'"/>
+                            <dt class="col-5">Children</dt><dd class="col-7" t-out="state.detail.child_count"/>
+                        </dl>
+                        <h3 class="h6 mt-4">Inventory</h3>
+                        <dl class="row small">
+                            <dt class="col-5">Products</dt><dd class="col-7" t-out="state.detail.product_count"/>
+                            <dt class="col-5">On Hand</dt><dd class="col-7" t-out="formatNumber(state.detail.qty_on_hand)"/>
+                            <dt class="col-5">Reserved</dt><dd class="col-7" t-out="formatNumber(state.detail.qty_reserved)"/>
+                            <dt class="col-5">Available</dt><dd class="col-7" t-out="formatNumber(state.detail.qty_available)"/>
+                        </dl>
+                        <h3 class="h6 mt-4" t-if="state.settings.capacity_enabled">Capacity</h3>
+                        <p t-if="state.settings.capacity_enabled and !state.detail.capacity_configured" class="text-muted">Capacity Not Configured</p>
+                        <dl class="row small" t-if="state.settings.capacity_enabled and state.detail.capacity_configured">
+                            <dt class="col-5">Capacity</dt><dd class="col-7" t-out="formatNumber(state.detail.capacity_qty)"/>
+                            <dt class="col-5">Used</dt><dd class="col-7" t-out="formatNumber(state.detail.capacity_used)"/>
+                            <dt class="col-5">Free</dt><dd class="col-7" t-out="formatNumber(state.detail.capacity_free)"/>
+                            <dt class="col-5">Utilization</dt><dd class="col-7"><t t-out="formatNumber(state.detail.capacity_percent)"/>% · <t t-out="state.detail.capacity_status_label"/></dd>
+                        </dl>
+                        <h3 class="h6 mt-4" t-if="state.settings.show_movements">Today's Movement</h3>
+                        <dl class="row small" t-if="state.settings.show_movements">
+                            <dt class="col-5">Incoming</dt><dd class="col-7" t-out="state.detail.incoming_today"/>
+                            <dt class="col-5">Outgoing</dt><dd class="col-7" t-out="state.detail.outgoing_today"/>
+                            <dt class="col-5">Internal</dt><dd class="col-7" t-out="state.detail.internal_today"/>
+                        </dl>
+                        <div class="d-grid gap-2 mt-4">
+                            <button class="btn btn-outline-primary" t-on-click="() => this.runAction('location')">Open Location</button>
+                            <button class="btn btn-outline-primary" t-on-click="() => this.runAction('products')">View Products</button>
+                            <button class="btn btn-outline-primary" t-on-click="() => this.runAction('moves')">View Stock Moves</button>
+                            <button class="btn btn-outline-primary" t-on-click="() => this.runAction('inventory')">Inventory Adjustment</button>
+                            <button class="btn btn-primary" t-on-click="() => this.runAction('transfer')">Internal Transfer</button>
+                            <button class="btn btn-secondary" t-if="state.canManage" t-on-click="() => this.runAction('add_child')">Add Child Location</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </t>
+</templates>

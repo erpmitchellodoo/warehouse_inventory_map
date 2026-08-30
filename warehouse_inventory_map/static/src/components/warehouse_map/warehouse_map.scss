@@ -1,0 +1,318 @@
+.o_warehouse_inventory_map {
+    min-width: 0;
+    background-color: #e7e9ed;
+    background-image: url("/warehouse_inventory_map/static/src/img/background-lights.svg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #302b33;
+
+    > .o_control_panel {
+        position: relative;
+        z-index: 4;
+        border-color: rgba(113, 75, 103, 0.16) !important;
+        background-color: #e7e9ed !important;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.38)),
+            url("/warehouse_inventory_map/static/src/img/background-lights.svg") !important;
+        background-position: center top;
+        background-size: cover;
+        background-repeat: no-repeat;
+        box-shadow: 0 5px 22px rgba(76, 63, 82, 0.08);
+        backdrop-filter: blur(16px);
+
+        .form-control,
+        .form-select {
+            border-color: rgba(113, 75, 103, 0.2);
+            background-color: rgba(255, 255, 255, 0.82);
+            box-shadow: 0 1px 4px rgba(76, 63, 82, 0.05);
+        }
+
+        .btn-secondary,
+        .btn-outline-secondary {
+            border-color: rgba(113, 75, 103, 0.2);
+            color: #4d3e4a;
+            background-color: rgba(255, 255, 255, 0.72);
+
+            &:hover {
+                border-color: $o-brand-primary;
+                color: $o-brand-primary;
+                background-color: rgba(255, 255, 255, 0.94);
+            }
+        }
+    }
+
+    .o_wim_search {
+        min-width: 240px;
+        max-width: 520px;
+        z-index: 3;
+    }
+
+    .o_wim_selector {
+        display: flex;
+        min-width: 190px;
+        flex-direction: column;
+    }
+
+    .o_wim_select_control {
+        position: relative;
+
+        > i {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            z-index: 1;
+            color: $o-brand-primary;
+            font-size: 0.9rem;
+            pointer-events: none;
+            transform: translateY(-50%);
+        }
+
+        .form-select {
+            width: 100%;
+            min-height: 40px;
+            padding-left: 35px;
+            padding-right: 34px;
+            border-radius: 10px;
+            color: #302b33;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+
+            &:hover {
+                border-color: rgba(113, 75, 103, 0.45);
+                background-color: rgba(255, 255, 255, 0.94);
+            }
+
+            &:focus {
+                border-color: $o-brand-primary;
+                box-shadow: 0 0 0 3px rgba($o-brand-primary, 0.14);
+            }
+        }
+    }
+
+    .o_wim_tree {
+        min-width: 0;
+        background: transparent;
+    }
+
+    .o_wim_node_wrapper {
+        min-width: 0;
+
+        &:not(.o_wim_root) {
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 6px 18px rgba(76, 63, 82, 0.07);
+            backdrop-filter: blur(8px);
+        }
+    }
+
+    .o_wim_root {
+        width: 100%;
+        min-width: 300px;
+        margin: 8px auto 40px;
+
+        > .o_wim_node {
+            width: 100%;
+            max-width: 560px;
+            min-height: 76px;
+            margin: 0 auto;
+            padding: 16px 20px;
+            border-width: 2px;
+            border-color: $o-brand-primary;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(248, 245, 252, 0.9));
+            box-shadow: 0 12px 34px rgba(76, 63, 82, 0.18);
+        }
+    }
+
+    .o_wim_children {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin-top: 26px;
+        padding-top: 18px;
+        border-top: 2px solid rgba(113, 75, 103, 0.24);
+
+        .o_wim_children {
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top-width: 1px;
+        }
+    }
+
+    .o_wim_node {
+        flex-wrap: wrap;
+        min-height: 48px;
+        padding: 9px 11px;
+        border: 1px solid rgba(113, 75, 103, 0.16);
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.88);
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(76, 63, 82, 0.08);
+        backdrop-filter: blur(10px);
+        transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+
+        &:hover,
+        &.o_wim_selected {
+            border-color: $o-brand-primary;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 8px 20px rgba(76, 63, 82, 0.16);
+            transform: translateY(-1px);
+        }
+
+        &.o_wim_archived {
+            opacity: 0.62;
+        }
+    }
+
+    .o_wim_identity {
+        min-width: 0;
+        flex-basis: 160px;
+    }
+
+    .o_wim_child_count {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 8px;
+        border: 1px solid rgba($o-brand-primary, 0.28);
+        border-radius: 999px;
+        color: $o-brand-primary;
+        background: rgba(255, 255, 255, 0.58);
+        font-size: 0.75rem;
+        line-height: 1.3;
+        vertical-align: middle;
+        white-space: nowrap;
+
+        i {
+            font-size: 0.7rem;
+        }
+    }
+
+    .o_wim_toggle {
+        width: 20px;
+        color: inherit;
+    }
+
+    .o_wim_metrics span {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        text-align: center;
+
+        small {
+            color: $text-muted;
+            font-size: 0.72rem;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        strong {
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+    }
+
+    .o_wim_card_metrics {
+        display: grid;
+        flex: 0 0 100%;
+        width: 100%;
+        gap: 4px;
+        margin-top: 9px;
+        padding: 9px 2px 1px;
+        border-top: 1px solid rgba(113, 75, 103, 0.14);
+    }
+
+    .o_wim_stock_metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+        &.o_wim_stock_metrics_no_reserved {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    .o_wim_movement_metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .o_wim_capacity_metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .o_wim_capacity_high,
+    .o_wim_capacity_critical {
+        font-weight: 700;
+    }
+
+    .o_wim_capacity_critical::before {
+        content: "! ";
+    }
+
+    .o_wim_panel {
+        width: 360px;
+        flex: 0 0 360px;
+        border-color: rgba(113, 75, 103, 0.16) !important;
+        background-color: rgba(255, 255, 255, 0.92) !important;
+        box-shadow: -8px 0 28px rgba(76, 63, 82, 0.12);
+        backdrop-filter: blur(18px);
+
+        > .border-bottom {
+            background-color: #e7e9ed;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.42)),
+                url("/warehouse_inventory_map/static/src/img/background-lights.svg");
+            background-position: center top;
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
+    }
+
+    .badge.text-bg-secondary {
+        border: 1px solid rgba(113, 75, 103, 0.18);
+        color: #714b67 !important;
+        background-color: rgba(113, 75, 103, 0.1) !important;
+    }
+
+    @media (max-width: 991px) {
+        .o_wim_panel {
+            width: 320px;
+            flex-basis: 320px;
+        }
+
+        .o_wim_children {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+    }
+
+    @media (max-width: 767px) {
+        .o_wim_selector {
+            width: 210px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .o_wim_children,
+        .o_wim_children .o_wim_children {
+            grid-template-columns: 1fr;
+        }
+
+        .o_wim_root > .o_wim_node {
+            min-height: 60px;
+        }
+
+        .o_wim_panel {
+            position: absolute;
+            inset: 0 0 0 auto;
+            z-index: 5;
+            width: 92vw;
+            max-width: 360px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+    }
+}

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_warehouse_map_location_create_wizard,warehouse.map.location.create.wizard,model_warehouse_map_location_create_wizard,warehouse_inventory_map.group_warehouse_map_manager,1,1,1,1
+
